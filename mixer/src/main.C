@@ -424,7 +424,7 @@ main( int argc, char **argv )
     else
     {
 #ifdef NMXT_PATCH_SUPPORT
-        // Check if .config/non-mixer-xt/nmxtpatch of nmxtfilter file exists.
+        // Check if .config/non-mixer-xt/nmxtpatch or nmxtfilter file exists.
         // If one exists then the user wants jack connections to be saved by nmxt-patch
         // in the project directory, under connections. This is invalid for NSM session use
         char filepath[PATH_MAX];
