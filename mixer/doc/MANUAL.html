@@ -74,7 +74,7 @@ Jonathan Moore Liles <a href="mailto:male@tuxfamily.org">&lt;male@tuxfamily.org&
 
 <ul><li><a href="#n:1.4.1.">1.4.1. JACK I/O</a>
 
-</ul></ul></ul></ul><hr></div>
+</ul></ul></ul><hr></div>
 <h1 id="n:1.">1. Non Mixer XT User Manual</h1>
 <center><div class="fig image"><table id="Fig.1.1" border=1>
 <caption>
@@ -385,9 +385,7 @@ The mixer will also create any <b>MIDI</b> inputs or outputs that are exposed by
 <p>
 The Module Parameter Editor is used to alter the values of a module's parameters, and in addition, to bind its parameters to controls. For LV2 plugins, a <i>Presets</i> menu is available in the upper left corner for plugins that have exposed available presets. Also, the current state of the plugin can be saved to file, or restored from the file chooser buttons at the top of the editor. For plugins with greater than twelve control parameters, a scroller will appear. Right click on any parameter to show the control binding menu. Select bind to create a control parameter for the <i>Controls</i> view. For simplicity, only one control at a time may be bound to a given parameter.
 </p>
-</p>
 For LV2/CLAP/VST(2)/VST3 plugins that have custom UIs that are supported, left click on the plugin module will open the custom UI. To open the module parameter editor when the plugin has a custom UI, use <tt>CTRL-Space</tt> when the module is focused, or right click on the plugin module and select <i>Edit Parameters</i>.
-</p>
 <h5 id="n:1.2.3.1.5.">1.2.3.1.5. Controls</h5>
 <center><div class="fig image"><table id="Fig.1.6" border=1>
 <caption>
@@ -536,8 +534,7 @@ Jack connections can be saved in the project directory by using <b>nmxt-patch</b
 The <b>nmxt-patch</b> is standalone or NSM capable application that is based on <b>jackpatch</b> from the <b>new-session-manager (NSM)</b> project.
 <b>nmxt-patch</b> is installed by default with the <b>non-mixer-xt</b> project.
 
-</pre></td></tr>
-</table></div>
+</div>
 To invoke the connection behavior you need to create an empty file named <b><i>nmxtpatch</i></b> and place it in the non-mixer-xt configure directory as follows:
 <div class="fig example"><table width=100%><tr><td><pre>
     ~/.config/non-mixer-xt/nmxtpatch
@@ -548,10 +545,16 @@ This will save and restore ALL connections at the time of saving the project, in
 If you open an existing project that does not have saved connections then you will need to save <tt><b>CTRL+S</b></tt> to update the project
 for connections.
 <p>
-If you do not want to invoke the connections behavior, then do not place the empty nmxtpatch file in ~/.config/non-mixer-xt/, or
-remove it if previously set.</p>
 
-</p>
+If you only want connections saved related to non-mixer-xt exclusively, then substitute <b><i>nmxtpatch</i></b> with <b><i>nmxtfilter</i></b>:
+<div class="fig example"><table width=100%><tr><td><pre>
+    ~/.config/non-mixer-xt/nmxtfilter
+</pre></td></tr>
+</table></div>
+    
+If you do not want to invoke the connections behavior, then do not place either of the nmxtpatch or nmxtfilter files in ~/.config/non-mixer-xt/, or
+remove them if previously set.
+
 <h3 id="n:1.4.1.">1.4.1. JACK I/O</h3>
 <p>
 Each mixer strip is presented as a separate JACK "client". This helps to avoid the necessity of internally duplicating JACK's routing logic and, with JACK2, permits the possibility of parallel execution of mixer strip signal chains.
@@ -573,6 +576,5 @@ Please petition your local JACK developer to accept jack_client_set_name() into 
 
 <tr><td><img src="non-mixer-and-non-daw-in-patchage.png" alt="fig. 1.9"></td></tr>
 </table></div></center>
-</div>
 </body>
 </html>
