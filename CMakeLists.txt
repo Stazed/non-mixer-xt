@@ -418,7 +418,6 @@ package_status(EnableVST3Support   "Build VST3 support . . . . . . . . . . . . .
 package_status(EnableNTK           "Use NTK for build. . . . . . . . . . . . . . . . . . . .:"  )
 package_status(EnablePangoCairo    "Enable PangoCairo support. . . . . . . . . . . . . . . .:"  )
 package_status(EnableNMXTPatch     "Enable nmxt-patch connection support . . . . . . . . . .:"  )
-package_status(EnableFilterClient  "Enable nmxt-patch Non-Mixer-XT filter support. . . . . .:"  )
 package_status(EnableOptimizations "Use optimizations. . . . . . . . . . . . . . . . . . . .:"  )
 package_status(EnableSSE           "Use sse. . . . . . . . . . . . . . . . . . . . . . . . .:"  )
 package_status(EnableSSE2          "Use sse2 . . . . . . . . . . . . . . . . . . . . . . . .:"  )
