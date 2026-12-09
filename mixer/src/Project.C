@@ -68,7 +68,7 @@ bool Project::_is_opening_closing = false;
 int Project::_lockfd = 0;
 
 #ifdef NMXT_PATCH_SUPPORT
-extern bool launch_nmxt_patch;
+extern int nmxt_patch_type;
 extern pid_t nmxt_patch_pid;
 
 int file_exists(const char *path)
@@ -476,7 +476,7 @@ Project::open( const char *name )
     MESSAGE ( "Loaded project \"%s\"", name );
 
 #ifdef NMXT_PATCH_SUPPORT
-    if(launch_nmxt_patch)
+    if(nmxt_patch_type)
     {
         char filepath[PATH_MAX];
 

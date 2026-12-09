@@ -119,7 +119,7 @@ std::vector<std::string>remove_custom_data_directories;
 #ifdef NMXT_PATCH_SUPPORT
 #include <sys/wait.h>   // waitpid
 #include <limits.h>     // PATH_MAX
-bool launch_nmxt_patch = false;  // extern in Project.C, Mixer.C
+int nmxt_patch_type = 0;  // extern in Project.C, Mixer.C
 pid_t nmxt_patch_pid = -1;       // extern in Project.C
 #endif
 
@@ -424,20 +424,33 @@ main( int argc, char **argv )
     else
     {
 #ifdef NMXT_PATCH_SUPPORT
-        // Check if .config/non-mixer-xt/nmxtpatch file exists.
+        // Check if .config/non-mixer-xt/nmxtpatch of nmxtfilter file exists.
+        // If one exists then the user wants jack connections to be saved by nmxt-patch
+        // in the project directory, under connections. This is invalid for NSM session use
         char filepath[PATH_MAX];
 
         snprintf(filepath, sizeof(filepath),
                  "%s/%s",
                  user_config_dir,
-                 "nmxtpatch");
-
-        // If it exists then the user wants jack connections to be saved by nmxt-patch
-        // in the project directory, under connections. This is invalid for NSM session use
+                 "nmxtfilter");
+        
         if (file_exists(filepath))
         {
-            launch_nmxt_patch = true;
-            MESSAGE("nmxtpatch file found. Connections will be saved in project.");
+            nmxt_patch_type = 2;
+            MESSAGE("nmxtfilter file found. NMXT connections will be saved in project.");
+        }
+        else
+        {
+            snprintf(filepath, sizeof(filepath),
+                     "%s/%s",
+                     user_config_dir,
+                     "nmxtpatch");
+
+            if (file_exists(filepath))
+            {
+                nmxt_patch_type = 1;
+                MESSAGE("nmxtpatch file found. All connections will be saved in project.");
+            }
         }
 #endif
         if ( optind < argc )
@@ -489,7 +502,7 @@ main( int argc, char **argv )
     }
 
 #ifdef NMXT_PATCH_SUPPORT
-    if(launch_nmxt_patch)
+    if(nmxt_patch_type)
         stop_nmxt_patch();
 #endif
 

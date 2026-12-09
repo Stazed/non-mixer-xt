@@ -40,8 +40,6 @@ else()
 endif()
 option (EnablePangoCairo "Optional: Enable PangoCairo needed by some plugins" ON)
 option (EnableNMXTPatch "Enable nmxt-patch saving in project directory - no NSM" ON)
-option (EnableFilterClient "Enable only Non-Mixer-XT connection saving for NMXTPatch" OFF)
-
 
 set(CMAKE_BUILD_TYPE "Release")
 
@@ -117,10 +115,6 @@ endif (EnablePangoCairo)
 if (EnableNMXTPatch)
     add_definitions(-D'NMXT_PATCH_SUPPORT=1')
 endif (EnableNMXTPatch)
-
-if (EnableFilterClient)
-    add_definitions(-D'NMXT_FILTER_CLIENT=1')
-endif (EnableFilterClient)
 
 pkg_check_modules(JACK REQUIRED jack>=0.115.6)
 pkg_check_modules(LIBLO liblo>=0.26 REQUIRED)

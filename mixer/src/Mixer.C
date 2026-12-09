@@ -80,7 +80,7 @@ extern NSM_Client *nsm;
 extern std::vector<std::string>remove_custom_data_directories;
 
 #ifdef NMXT_PATCH_SUPPORT
-extern bool launch_nmxt_patch;
+extern int nmxt_patch_type;
 #endif
 
 bool b_use_escape_key = true;
@@ -993,22 +993,39 @@ Mixer::save_connections ( void )
             return;
         }
 
-        if (nmxt_patch_pid == 0)
+        if (nmxt_patch_type == 1)   // nmxtpatch - save all connections
         {
-            /* Child process */
-            execlp(s_command.c_str(),
-            "nmxt-patch",
-            "--save",
-            filepath,
-#ifdef NMXT_FILTER_CLIENT
-            "--client",
-            instance_name,
-#endif
-            (char *)NULL);
+            if (nmxt_patch_pid == 0)
+            {
+                /* Child process */
+                execlp(s_command.c_str(),
+                "nmxt-patch",
+                "--save",
+                filepath,
+                (char *)NULL);
 
-            /* Only reached if exec fails */
-            perror("execlp");
-            _exit(EXIT_FAILURE);
+                /* Only reached if exec fails */
+                perror("execlp");
+                _exit(EXIT_FAILURE);
+            }
+        }
+        else if (nmxt_patch_type == 2)  // nmxtfilter - filter by instance_name
+        {
+            if (nmxt_patch_pid == 0)
+            {
+                /* Child process */
+                execlp(s_command.c_str(),
+                "nmxt-patch",
+                "--save",
+                filepath,
+                "--client",
+                instance_name,
+                (char *)NULL);
+
+                /* Only reached if exec fails */
+                perror("execlp");
+                _exit(EXIT_FAILURE);
+            }
         }
     }
 }
@@ -1412,7 +1429,7 @@ Mixer::save( void )
         save_translations ( );
     }
 #ifdef NMXT_PATCH_SUPPORT
-    else if (launch_nmxt_patch)
+    else if (nmxt_patch_type)
     {
         save_connections ( );
     }
