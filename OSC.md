@@ -146,7 +146,7 @@ To enable signal subscription, one must first send the following command to Non-
 /signal/connect ,ss destination_path source_path
 ```
 
-Will make Non-Mixer-XT send a message whenever the signal's value changes. This works **only for input signals**.
+Will make Non-Mixer-XT send a message whenever the signal's value changes. This works for **input signals**, and for the strip meter signals `/strip/[STRIP_NAME]/Meter/Level%20(dB)`, which publish the current level at the UI refresh rate while subscribed (normalized to the port range, -70 to +6 dB).
 
 *Arguments*
 

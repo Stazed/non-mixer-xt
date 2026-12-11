@@ -1,4 +1,3 @@
-
 /*******************************************************************************/
 /* Copyright (C) 2008-2021 Jonathan Moore Liles (as "Non-Mixer")               */
 /* Copyright (C) 2021- Stazed                                                  */
@@ -34,6 +33,7 @@
 
 #include "Meter_Module.H"
 #include "DPM.H"
+#include "Mixer.H"
 
 Meter_Module::Meter_Module( ) :
     Module( 50, 100, name( ) ),
@@ -129,6 +129,16 @@ Meter_Module::update( void )
     }
 
     control_output[1].control_value_no_callback ( dB );
+
+    /* Publish the meter level to OSC peers that subscribed to this
+       signal via /signal/connect. Without this, the meter is
+       query-only and remote surfaces must poll for levels. The
+       feedback helper only sends to peers that registered a
+       translation for this path, so the cost is zero when nobody
+       is listening. Values are scaled to 0.0 - 1.0 (range -70 to
+       +6 dB), matching the normalized signal path. */
+    if ( mixer->osc_endpoint )
+        control_output[1].send_feedback ( true );
 }
 
 bool
