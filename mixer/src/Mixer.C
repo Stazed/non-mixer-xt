@@ -59,6 +59,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
+#include <filesystem>
 
 #include <lo/lo.h>
 
@@ -1435,18 +1436,28 @@ Mixer::save( void )
     }
 #endif
 
-    if ( !remove_custom_data_directories.empty ( ) )
+    for (const auto& directory : remove_custom_data_directories)
     {
-        for ( unsigned int i = 0; i < remove_custom_data_directories.size ( ); ++i )
-        {
-            std::string remove_custom_data = "exec rm -r '";
-            remove_custom_data += remove_custom_data_directories[i];
-            remove_custom_data += "'";
-            DMESSAGE ( "Remove = %s", remove_custom_data.c_str ( ) );
-            system ( remove_custom_data.c_str ( ) );
+        if (directory.empty())
+            continue;
+
+        DMESSAGE("Removing custom data directory: %s", directory.c_str());
+
+        std::error_code ec;
+        std::filesystem::remove_all(std::filesystem::path{directory}, ec);
+
+        if (ec) {
+            const std::string message = ec.message();
+            WARNING("Could not remove custom directory '%s': %s (code %d, category %s)",
+                     directory.c_str(),
+                     message.c_str(),
+                     ec.value(),
+                     ec.category().name());
         }
-        remove_custom_data_directories.clear ( );
     }
+
+    remove_custom_data_directories.clear();
+
     return true;
 }
 
