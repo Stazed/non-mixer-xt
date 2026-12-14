@@ -28,6 +28,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <getopt.h>
+#include <filesystem>
 
 #include <FL/Fl.H>
 #include <FL/Fl_Double_Window.H>
@@ -493,12 +494,23 @@ main( int argc, char **argv )
     main_window = NULL;
 
     /* Delete clipboard contents because if the strip contains custom data then it will accumulate */
-    if ( clipboard_dir )
+    if (clipboard_dir && *clipboard_dir != '\0')
     {
-        std::string remove_clipboard = "exec rm -r '";
-        remove_clipboard += clipboard_dir;
-        remove_clipboard += "'";
-        system ( remove_clipboard.c_str ( ) );
+        std::error_code ec;
+        std::filesystem::remove_all(
+            std::filesystem::path{clipboard_dir},
+            ec
+        );
+
+        if (ec)
+        {
+            const std::string message = ec.message();
+            WARNING("Could not remove clipboard directory: %s "
+                 "(code %d, category %s)\n",
+                 message.c_str(),
+                 ec.value(),
+                 ec.category().name());
+        }
     }
 
 #ifdef NMXT_PATCH_SUPPORT
