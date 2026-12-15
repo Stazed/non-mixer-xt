@@ -25,8 +25,13 @@
  * Created on July 17, 2024, 10:43 PM
  *
  */
+#include <list>
 #include <thread>
-#include <unistd.h>
+#include <unistd.h>     // fork(), execv(), _exit()
+#include <signal.h>     // kill()
+#include <sys/types.h>  // pid_t
+#include <sys/wait.h>   // waitpid()
+#include <atomic>
 #include <FL/Fl.H>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Window.H>
@@ -52,6 +57,7 @@ std::list<Plugin_Info> g_plugin_cache;
 
 static Fl_Window * g_scanner_window = 0;
 static bool _scan_complete = false;
+static std::atomic<pid_t> g_scanner_pid{-1};
 
 static void
 window_cb( Fl_Widget *, void * )
@@ -87,9 +93,37 @@ open_plugin_cache( const char *mode )
 }
 
 static void 
-scan_bundle(const std::string &s_command)
+scan_bundle(const std::vector<std::string> &args)
 {
-    system ( s_command.c_str ( ) );
+    std::string binary = std::string ( BINARY_PATH ) + SCANNER_BINARY;
+
+    pid_t pid = fork ( );
+    if ( pid < 0 )
+    {
+        WARNING ( "fork failed while launching plugin scanner" );
+        _scan_complete = true;
+        return;
+    }
+
+    if ( pid == 0 )
+    {
+        std::vector<char *> argv;
+        argv.push_back ( &binary[0] );
+        for ( const auto &a : args )
+            argv.push_back ( const_cast<char *> ( a.c_str ( ) ) );
+        argv.push_back ( nullptr );
+
+        execv ( binary.c_str ( ), argv.data ( ) );
+
+        _exit ( EXIT_FAILURE );
+    }
+
+    g_scanner_pid = pid;
+
+    int status = 0;
+    waitpid ( pid, &status, 0 );
+
+    g_scanner_pid = -1;
     _scan_complete = true;
 }
 
@@ -155,13 +189,11 @@ Scanner_Window::get_all_plugins( )
             Fl::check ( );
         }
 
-        std::string s_command(BINARY_PATH);
-        s_command += SCANNER_BINARY;
-        s_command += " CLAP '";
-        s_command += q.u8string ( ).c_str ( );
-        s_command += "'";
+        std::vector<std::string> args;
+        args.push_back ( "CLAP" );
+        args.push_back ( q.u8string ( ) );
 
-        if( !run_scanner( s_command ) )
+        if( !run_scanner( args ) )
         {
             cancel_scanning ( );
             return false;
@@ -177,10 +209,9 @@ Scanner_Window::get_all_plugins( )
         Fl::check ( );
     }
 
-    std::string s_command(BINARY_PATH);
-    s_command += SCANNER_BINARY;
-    s_command += " LADSPA";
-    if( !run_scanner( s_command ) )
+    std::vector<std::string> args;
+    args.push_back ( "LADSPA" );
+    if( !run_scanner( args ) )
     {
         cancel_scanning ( );
         return false;
@@ -195,10 +226,9 @@ Scanner_Window::get_all_plugins( )
         Fl::check ( );
     }
 
-    s_command = BINARY_PATH;
-    s_command += SCANNER_BINARY;
-    s_command += " LV2";
-    if( !run_scanner( s_command ) )
+    args.clear ( );
+    args.push_back ( "LV2" );
+    if( !run_scanner( args ) )
     {
         cancel_scanning ( );
         return false;
@@ -217,13 +247,11 @@ Scanner_Window::get_all_plugins( )
             Fl::check ( );
         }
 
-        std::string s_command(BINARY_PATH);
-        s_command += SCANNER_BINARY;
-        s_command += " VST2 '";
-        s_command += q.u8string ( ).c_str ( );
-        s_command += "'";
+        std::vector<std::string> args;
+        args.push_back ( "VST2" );
+        args.push_back ( q.u8string ( ) );
 
-        if( !run_scanner( s_command ) )
+        if( !run_scanner( args ) )
         {
             cancel_scanning ( );
             return false;
@@ -243,13 +271,11 @@ Scanner_Window::get_all_plugins( )
             Fl::check ( );
         }
 
-        std::string s_command(BINARY_PATH);
-        s_command += SCANNER_BINARY;
-        s_command += " VST3 '";
-        s_command += q.u8string ( ).c_str ( );
-        s_command += "'";
+        std::vector<std::string> args;
+        args.push_back ( "VST3" );
+        args.push_back ( q.u8string ( ) );
 
-        if( !run_scanner( s_command ) )
+        if( !run_scanner( args ) )
         {
             cancel_scanning ( );
             return false;
@@ -384,23 +410,21 @@ Scanner_Window::cancel_scanning( )
 }
 
 bool
-Scanner_Window::run_scanner(const std::string &s_command)
+Scanner_Window::run_scanner(const std::vector<std::string> &args)
 {
     _scan_complete = false;
-    std::thread t(scan_bundle, s_command.c_str());
+    std::thread t(scan_bundle, args);
 
     bool continue_scan = true;
-
-    std::string s_kill_command( "pkill -f " );
-    s_kill_command += BINARY_PATH;
-    s_kill_command += SCANNER_BINARY;
 
     while(!_scan_complete)
     {
         Fl::check ( );
         if ( _skip_button->value( ) )
         {
-            system( s_kill_command.c_str() );
+            pid_t p = g_scanner_pid.load ( );
+            if ( p > 0 )
+                kill ( p, SIGTERM );
 
             // gotta reset manually or it will still be set on next plugin
             _skip_button->value(0);
@@ -409,7 +433,9 @@ Scanner_Window::run_scanner(const std::string &s_command)
 
         if ( _cancel_button->value ( ) )
         {
-            system( s_kill_command.c_str() );
+            pid_t p = g_scanner_pid.load ( );
+            if ( p > 0 )
+                kill ( p, SIGTERM );
             continue_scan = false;
             break;
         }
