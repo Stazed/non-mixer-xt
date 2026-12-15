@@ -28,8 +28,7 @@
 
 #pragma once
 
-#include <string>
-#include <vector>
+#include <list>
 #include <FL/Fl_Box.H>
 #include <FL/Fl_Button.H>
 
@@ -55,7 +54,7 @@ private:
     void show_scanner_window();
     void remove_temporary_cache();
     void cancel_scanning();
-    bool run_scanner(const std::vector<std::string> &arguments);
+    bool run_scanner(const std::string &s_command);
 
 };
 
