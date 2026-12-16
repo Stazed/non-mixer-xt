@@ -795,6 +795,9 @@ osc_announce_error ( const char *path, const char *types, lo_arg **argv, int arg
     if ( strcmp( types, "sis" ) )
         return -1;
 
+    if ( argc < 3 )
+        return -1;
+
     if ( strcmp( "/nsm/server/announce", &argv[0]->s ) )
          return -1;
 
@@ -808,6 +811,9 @@ osc_announce_error ( const char *path, const char *types, lo_arg **argv, int arg
 int
 osc_announce_reply ( const char *path, const char *types, lo_arg **argv, int argc, lo_message msg, void *user_data )
 {
+    if ( argc < 2 )
+        return -1;
+
     if ( strcmp( "/nsm/server/announce", &argv[0]->s ) )
          return -1;
 
