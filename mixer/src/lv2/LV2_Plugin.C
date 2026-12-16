@@ -372,7 +372,11 @@ lv2_make_path( LV2_State_Make_Path_Handle handle, const char* path )
     char *user_dir;
     if ( project_directory.empty ( ) )
     {
-        asprintf ( &user_dir, "%s/%s/", getenv ( "HOME" ), path );
+        const char *home = getenv ( "HOME" );
+        if ( !home || !*home )
+            return NULL;
+
+        asprintf ( &user_dir, "%s/%s/", home, path );
 
         unsigned int destlen = strlen ( user_dir );
 
