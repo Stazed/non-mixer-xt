@@ -355,7 +355,10 @@ Mixer::cb_menu( Fl_Widget* o )
 
         if ( s )
         {
-            for ( int i = atoi ( s ); i > 0; i-- )
+            int n = atoi ( s );
+            if ( n > MAX_PORTS )
+                n = MAX_PORTS;
+            for ( int i = n; i > 0; i-- )
                 command_add_strip ( );
         }
     }
