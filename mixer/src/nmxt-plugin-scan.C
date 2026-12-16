@@ -39,9 +39,16 @@ char *user_config_dir;
 static int
 ensure_dirs( void )
 {
-    asprintf ( &user_config_dir, "%s/.config/%s", getenv ( "HOME" ), USER_CONFIG_DIR );
+    const char *home = getenv ( "HOME" );
+    if ( !home || !*home )
+    {
+        fprintf ( stderr, "Error: HOME environment variable is not set.\n" );
+        return 0;
+    }
 
-    int r = mkdir ( user_config_dir, 0777 );
+    asprintf ( &user_config_dir, "%s/.config/%s", home, USER_CONFIG_DIR );
+
+    int r = mkdir ( user_config_dir, 0700 );
 
     return r == 0 || errno == EEXIST;
 }
