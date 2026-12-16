@@ -34,6 +34,8 @@ class Fl_Browser;
 class JACK_Module : public Module
 {
     char *_prefix;
+    float _inputs_count;
+    float _outputs_count;
 
 protected:
 

@@ -67,6 +67,8 @@ JACK_Module::JACK_Module( bool log )
 {
     is_jack_module ( true );
     _prefix = 0;
+    _inputs_count = 0.0f;
+    _outputs_count = 0.0f;
 
     _connection_handle_outputs[0][0] = 0;
     _connection_handle_outputs[0][1] = 0;
@@ -86,7 +88,7 @@ JACK_Module::JACK_Module( bool log )
             p.hints.ranged = true;
             p.hints.visible = false;
 
-            p.connect_to ( new float );
+            p.connect_to ( &_inputs_count );
             p.control_value_no_callback ( 0 );
 
             add_port ( p );
@@ -100,7 +102,7 @@ JACK_Module::JACK_Module( bool log )
             p.hints.ranged = true;
             p.hints.visible = false;
 
-            p.connect_to ( new float );
+            p.connect_to ( &_outputs_count );
             p.control_value_no_callback ( 0 );
 
             add_port ( p );
