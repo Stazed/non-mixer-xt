@@ -218,7 +218,7 @@ Chain::~Chain( )
     modules_pack->clear ( );
     modules_pack = NULL;
     controls_pack->clear ( );
-    modules_pack = NULL;
+    controls_pack = NULL;
 
     if ( client ( ) )
         client ( )->unlock ( );
