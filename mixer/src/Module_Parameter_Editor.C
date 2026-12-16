@@ -108,7 +108,7 @@ Module_Parameter_Editor::Module_Parameter_Editor( Module *module ) :
         snprintf ( lab, sizeof ( lab ), "%s : %s", module->name ( ), module->label ( ) );
     }
     else
-        strcpy ( lab, module->label ( ) );
+        snprintf ( lab, sizeof ( lab ), "%s", module->label ( ) );
 
     char title[512];
     snprintf ( title, sizeof ( title ), "%s - %s - %s", "Mixer", module->chain ( )->name ( ), lab );
