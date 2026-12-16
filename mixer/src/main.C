@@ -133,11 +133,18 @@ const int MINIMUM_WINDOW_WIDTH = 400;   // extern
 static int
 ensure_dirs( void )
 {
-    asprintf ( &user_config_dir, "%s/.config/%s", getenv ( "HOME" ), USER_CONFIG_DIR );
+    const char *home = getenv ( "HOME" );
+    if ( !home || !*home )
+    {
+        fprintf ( stderr, "Error: HOME environment variable is not set.\n" );
+        return 0;
+    }
+
+    asprintf ( &user_config_dir, "%s/.config/%s", home, USER_CONFIG_DIR );
     asprintf ( &clipboard_dir, "%s/%s", user_config_dir, "clipboard" );
 
-    int r = mkdir ( user_config_dir, 0777 );
-    mkdir ( clipboard_dir, 0777 );
+    int r = mkdir ( user_config_dir, 0700 );
+    mkdir ( clipboard_dir, 0700 );
 
     return r == 0 || errno == EEXIST;
 }
@@ -250,6 +257,12 @@ main( int argc, char **argv )
     thread.set ( );
 
     ensure_dirs ( );
+
+    if ( !user_config_dir )
+    {
+        fprintf ( stderr, "Error: cannot create/open user config directory.\n" );
+        return 1;
+    }
 
     signal ( SIGTERM, sigterm_handler );
     signal ( SIGHUP, sigterm_handler );
