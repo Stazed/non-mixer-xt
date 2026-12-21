@@ -105,7 +105,7 @@ To build with NTK:
 ```bash
     mkdir build
     cd build
-    cmake -DEnableNTK=ON ..
+    cmake -DGuiModule=ntk ..
     make
     sudo make install
 ```
